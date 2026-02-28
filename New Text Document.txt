@@ -1,0 +1,172 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+const int MAX = 100;
+
+int rollNo[MAX];
+char name[MAX][50];
+float marks[MAX];
+int studentCount = 0;
+
+// Function to load data from file
+void loadData()
+{
+    ifstream file("students.txt");
+
+    if (!file)
+        return;
+
+    studentCount = 0;
+
+    while (file >> rollNo[studentCount] >> name[studentCount] >> marks[studentCount])
+    {
+        studentCount++;
+    }
+
+    file.close();
+}
+
+// Function to save data to file
+void saveData()
+{
+    ofstream file("students.txt");
+
+    for (int i = 0; i < studentCount; i++)
+    {
+        file << rollNo[i] << " "
+             << name[i] << " "
+             << marks[i] << endl;
+    }
+
+    file.close();
+}
+
+// Add student
+void addStudent()
+{
+    cout << "\nEnter Roll Number: ";
+    cin >> rollNo[studentCount];
+
+    cout << "Enter Name (no spaces): ";
+    cin >> name[studentCount];
+
+    cout << "Enter Marks: ";
+    cin >> marks[studentCount];
+
+    studentCount++;
+
+    saveData();
+    cout << "\nStudent Added Successfully!\n";
+}
+
+// Display all students
+void displayStudents()
+{
+    cout << "\n----- Student Records -----\n";
+
+    for (int i = 0; i < studentCount; i++)
+    {
+        cout << "\nRoll No: " << rollNo[i];
+        cout << "\nName: " << name[i];
+        cout << "\nMarks: " << marks[i];
+        cout << "\n--------------------------\n";
+    }
+
+    if (studentCount == 0)
+        cout << "No records found!\n";
+}
+
+// Search student
+void searchStudent()
+{
+    int searchRoll;
+    cout << "\nEnter Roll Number to Search: ";
+    cin >> searchRoll;
+
+    for (int i = 0; i < studentCount; i++)
+    {
+        if (rollNo[i] == searchRoll)
+        {
+            cout << "\nStudent Found!\n";
+            cout << "Name: " << name[i] << endl;
+            cout << "Marks: " << marks[i] << endl;
+            return;
+        }
+    }
+
+    cout << "Student Not Found!\n";
+}
+
+// Delete student
+void deleteStudent()
+{
+    int deleteRoll;
+    cout << "\nEnter Roll Number to Delete: ";
+    cin >> deleteRoll;
+
+    for (int i = 0; i < studentCount; i++)
+    {
+        if (rollNo[i] == deleteRoll)
+        {
+            for (int j = i; j < studentCount - 1; j++)
+            {
+                rollNo[j] = rollNo[j + 1];
+                marks[j] = marks[j + 1];
+
+                for (int k = 0; k < 50; k++)
+                    name[j][k] = name[j + 1][k];
+            }
+
+            studentCount--;
+            saveData();
+            cout << "Student Deleted Successfully!\n";
+            return;
+        }
+    }
+
+    cout << "Student Not Found!\n";
+}
+
+int main()
+{
+    loadData();
+
+    int choice;
+
+    do
+    {
+        cout << "\n===== Student Management System =====\n";
+        cout << "1. Add Student\n";
+        cout << "2. Display Students\n";
+        cout << "3. Search Student\n";
+        cout << "4. Delete Student\n";
+        cout << "5. Exit\n";
+        cout << "Enter Choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+        case 1:
+            addStudent();
+            break;
+        case 2:
+            displayStudents();
+            break;
+        case 3:
+            searchStudent();
+            break;
+        case 4:
+            deleteStudent();
+            break;
+        case 5:
+            cout << "\nExiting Program...\n";
+            break;
+        default:
+            cout << "\nInvalid Choice!\n";
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
